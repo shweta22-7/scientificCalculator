@@ -1,0 +1,178 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Scientific Calculator</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f3f3f3;
+      font-family: Arial, sans-serif;
+    }
+    .calculator {
+      border: 3px solid #444;
+      border-radius: 10px;
+      padding: 20px;
+      background: #222;
+      box-shadow: 0px 0px 15px rgba(0,0,0,0.6);
+      width: 380px;
+    }
+    h2 {
+      text-align: center;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    #result {
+      width: 100%;
+      height: 55px;
+      font-size: 22px;
+      margin-bottom: 15px;
+      text-align: right;
+      padding-right: 10px;
+      border: 2px solid #888;
+      border-radius: 5px;
+      background: #fff;       /* White screen */
+      color: #000;           /* Black numbers */
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    button {
+      padding: 15px;
+      font-size: 18px;
+      border: none;
+      border-radius: 5px;
+      background: #555;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #777;
+    }
+    .equal {
+      grid-column: span 2;
+      background: #28a745;
+    }
+    .clear {
+      background: #dc3545;
+    }
+    .mode {
+      grid-column: span 2;
+      background: #007bff;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h2><b>Scientific Calculator</b></h2>
+    <input type="text" id="result">
+    <div class="buttons">
+      <!-- Row 1 -->
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button onclick="appendValue('/')">÷</button>
+      <button onclick="appendValue('%')">%</button>
+
+      <!-- Row 2 -->
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button onclick="appendValue('*')">×</button>
+      <button onclick="appendValue('**')">xʸ</button>
+
+      <!-- Row 3 -->
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button onclick="appendValue('-')">−</button>
+      <button onclick="appendValue('+')">+</button>
+
+      <!-- Row 4 -->
+      <button onclick="appendValue('0')">0</button>
+      <button onclick="appendValue('.')">.</button>
+      <button class="clear" onclick="clearResult()">C</button>
+      <button class="equal" onclick="calculate()">=</button>
+
+      <!-- Scientific -->
+      <button onclick="appendFunc('sin(')">sin</button>
+      <button onclick="appendFunc('cos(')">cos</button>
+      <button onclick="appendFunc('tan(')">tan</button>
+      <button onclick="appendFunc('log(')">log</button>
+      <button onclick="appendFunc('sqrt(')">√</button>
+
+      <!-- Mode Switch -->
+      <button class="mode" onclick="toggleMode()" id="modeBtn">Mode: DEG</button>
+    </div>
+  </div>
+
+  <script>
+    let input = document.getElementById("result");
+    let mode = "DEG"; // Default mode
+
+    function appendValue(val) {
+      input.value += val;
+    }
+
+    function appendFunc(func) {
+      input.value += func;
+    }
+
+    function clearResult() {
+      input.value = "";
+    }
+
+    function calculate() {
+      try {
+        let expr = input.value;
+
+        // Replace functions with Math equivalents
+        expr = expr.replace(/sin\(/g, "Math.sin(");
+        expr = expr.replace(/cos\(/g, "Math.cos(");
+        expr = expr.replace(/tan\(/g, "Math.tan(");
+        expr = expr.replace(/log\(/g, "Math.log10(");
+        expr = expr.replace(/sqrt\(/g, "Math.sqrt(");
+
+        // DEG mode → convert to radians
+        if (mode === "DEG") {
+          expr = expr.replace(/Math\.sin\(([^)]+)\)/g, "Math.sin(($1)*Math.PI/180)");
+          expr = expr.replace(/Math\.cos\(([^)]+)\)/g, "Math.cos(($1)*Math.PI/180)");
+          expr = expr.replace(/Math\.tan\(([^)]+)\)/g, "Math.tan(($1)*Math.PI/180)");
+        }
+
+        input.value = eval(expr);
+      } catch (e) {
+        input.value = "Error";
+      }
+    }
+
+    function toggleMode() {
+      if (mode === "DEG") {
+        mode = "RAD";
+        document.getElementById("modeBtn").innerText = "Mode: RAD";
+      } else {
+        mode = "DEG";
+        document.getElementById("modeBtn").innerText = "Mode: DEG";
+      }
+    }
+
+    // ✅ Keyboard support
+    document.addEventListener("keydown", function(event) {
+      if ((event.key >= "0" && event.key <= "9") || ["+", "-", "*", "/", ".", "%"].includes(event.key)) {
+        input.value += event.key;
+      } else if (event.key === "Enter") {
+        calculate();
+      } else if (event.key === "Backspace") {
+        input.value = input.value.slice(0, -1);
+      }
+    });
+  </script>
+</body>
+</html>
+
